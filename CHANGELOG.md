@@ -30,7 +30,7 @@ tuteur by its own names, which tuteur 0.2.0 requires (it drops graft's app name,
   generated link points into; tuteur's default is `.patterns/`, and 0.2.0 no longer finds `scions/` without `dir`.
 - A new project's copy tasks run `nix run .#tuteur -- add`, and take knowledge-base-kit at v2.2.2 (was v2.2.0;
   v2.2.2's tools skip tuteur's folder). Links to knowledge-base-kit on GitHub (`graft_docs: false`) cite v2.2.2.
-- `TEMPLATE_STATUS.md`, `docs/agents.md` (new projects), `pyproject.toml`'s comment: tuteur's words and commands.
+- `TEMPLATE_STATUS.md` and `docs/agents.md` (new projects): tuteur's words and commands.
 - **Kept, for compatibility:**
   - The copier question `graft_docs` keeps its name: every project's `.copier-answers.yml` records it, and an
     update that met a renamed question would ask it again (or, with `--defaults` as python-kit-upgrade runs it,
