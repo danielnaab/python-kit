@@ -35,8 +35,9 @@ tuteur by its own names, which tuteur 0.2.0 requires (it drops graft's app name,
   - The copier question `graft_docs` keeps its name: every project's `.copier-answers.yml` records it, and an
     update that met a renamed question would ask it again (or, with `--defaults` as python-kit-upgrade runs it,
     take the default whatever the project had answered). Its help text says tuteur.
-  - python-kit-upgrade still opens its PR with the Actions secret `GRAFT_PR_TOKEN`, which every existing
-    project has set (tuteur-upgrade reads it too, after `TUTEUR_PR_TOKEN`).
+  - python-kit-upgrade opens its PR with the Actions secret `TUTEUR_PR_TOKEN`, else `GRAFT_PR_TOKEN` (the order
+    tuteur-upgrade reads them in). A new project sets `TUTEUR_PR_TOKEN`; an existing one's `GRAFT_PR_TOKEN`,
+    which graft-upgrade read, keeps working with nothing to change. `TEMPLATE_STATUS.md` says so.
 
 ### Upgrading
 

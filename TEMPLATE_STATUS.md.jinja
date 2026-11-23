@@ -50,9 +50,10 @@ tag in the major this project is on, it runs `copier update` to it, moves `scion
 (`tuteur upgrade python-kit@vX.Y.Z`), commits, then runs `nix flake check`, `tuteur check` and the tests on the
 commit, pushes the result to `python-kit/upgrade` and opens a PR quoting python-kit's CHANGELOG. Conflicts
 and failing checks are pushed too, and named in the PR's title. A new major is never taken: the run warns,
-and you update by hand after reading its Upgrading section. It opens the PR with the same
-`GRAFT_PR_TOKEN` secret that graft's bot used (tuteur's bot, below, reads it too), and leaves a PR that changes `.forgejo/` workflows for
-you to open after reading the diff. The file is template-managed: delete it to stop the bot.
+and you update by hand after reading its Upgrading section. It opens the PR with the Actions
+secret `TUTEUR_PR_TOKEN`, the one tuteur's bot (below) uses; a project that already set graft's
+`GRAFT_PR_TOKEN` needs nothing new, as both bots fall back to it. It leaves a PR that changes `.forgejo/`
+workflows for you to open after reading the diff. The file is template-managed: delete it to stop the bot.
 {% endif %}
 ## Template Documentation
 
@@ -78,8 +79,9 @@ Each folder in `scions/` is a git submodule, a [tuteur](https://github.com/danie
   delete that line to keep your own edits. python-kit's own pin moves with the
   python-kit-upgrade PR above, not this bot.
   On a private repo Forgejo won't let the job token open a PR, so the bot uses the Actions secret
-  `TUTEUR_PR_TOKEN`, else `GRAFT_PR_TOKEN`: a `write:repository` token for a bot user (steward), so you review
-  its PRs. A user-level secret (your Settings > Actions > Secrets) covers every repo you own; a repo-level
+  `TUTEUR_PR_TOKEN`: a `write:repository` token for a bot user (steward), so you review its PRs. Set that name
+  in a new project; graft's `GRAFT_PR_TOKEN`, if already set, keeps working (both bots read it after
+  `TUTEUR_PR_TOKEN`). A user-level secret (your Settings > Actions > Secrets) covers every repo you own; a repo-level
   one covers just this repo. Without it the run pushes `tuteur/upgrade` and fails with a compare link.
 - By hand: `nix run .#tuteur outdated`, `nix run .#tuteur upgrade`, `nix run .#tuteur check`.
 {% endif %}

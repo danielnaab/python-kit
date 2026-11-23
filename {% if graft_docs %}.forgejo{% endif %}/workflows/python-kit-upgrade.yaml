@@ -162,11 +162,10 @@ jobs:
           API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
           BASE: ${{ github.event.repository.default_branch }}
           # The job token can push, but Forgejo (through 11 at least) refuses it when opening a PR on a private
-          # repo. A user's token in the Actions secret GRAFT_PR_TOKEN opens the PR as that user. The name stays
-          # graft's on purpose: every project generated before tuteur has that secret set (graft-upgrade read it),
-          # and tuteur-upgrade reads it too, after TUTEUR_PR_TOKEN; a new name would leave this bot without a token
-          # in each of them until someone added it.
-          PR_TOKEN: ${{ secrets.GRAFT_PR_TOKEN || github.token }}
+          # repo. A user's token in the Actions secret TUTEUR_PR_TOKEN opens the PR as that user; tuteur-upgrade
+          # reads the same secret, in the same order. GRAFT_PR_TOKEN, the name graft-upgrade read, still works: every
+          # project generated before tuteur has it set, so this bot keeps its token there without a new secret.
+          PR_TOKEN: ${{ secrets.TUTEUR_PR_TOKEN || secrets.GRAFT_PR_TOKEN || github.token }}
           SCRIPT: |
             git fetch -q --no-tags origin "refs/heads/$BRANCH"
             head=$(git rev-parse FETCH_HEAD)
@@ -234,7 +233,7 @@ jobs:
             if [ "$code" = 201 ]; then jq -r .html_url <<<"$out"; exit 0; fi
             if [ "$code" = 409 ]; then echo "python-kit: a PR is already open for $BRANCH; the push updated it"; exit 0; fi
             echo "::error::opening the PR: HTTP $code. $BRANCH is pushed; open it at $compare"
-            [ "$code" != 404 ] || echo "::error::a 404 here is Forgejo refusing the job token: set the GRAFT_PR_TOKEN secret"
+            [ "$code" != 404 ] || echo "::error::a 404 here is Forgejo refusing the job token: set the TUTEUR_PR_TOKEN secret (GRAFT_PR_TOKEN works too)"
             exit 1
         run: |
           nix shell "$NIXPKGS#curl" "$NIXPKGS#jq" "$NIXPKGS#coreutils" "$NIXPKGS#gnugrep" "$NIXPKGS#gnused" \
