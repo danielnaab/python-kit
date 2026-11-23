@@ -48,7 +48,7 @@ dev-dependencies = [
 line-length = 100
 target-version = "py{{ python_version.replace('.', '') }}"
 {%- if graft_docs %}
-extend-exclude = ["scions"]  # graft output: other projects' code, never edited here
+extend-exclude = ["scions"]  # tuteur's patterns: other projects' code, never edited here
 {%- endif %}
 
 [tool.ruff.lint]

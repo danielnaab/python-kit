@@ -15,12 +15,13 @@ Traditional templates copy all docs into generated projects, creating duplicatio
 ## Solution
 
 1. Template docs stay in the template (single source of truth)
-2. Generated projects **graft** them: python-kit's repository as a git submodule in `scions/python-kit/`,
-   at the release tag the project was generated from (copier.yml's copy task, `graft add`)
+2. Generated projects pin them as [tuteur](https://github.com/danielnaab/tuteur) patterns: python-kit's
+   repository as a git submodule in `scions/python-kit/`, at the release tag the project was generated from
+   (copier.yml's copy task, `tuteur add`)
 3. Generated docs link into `scions/`, so links resolve at the version the code came from
 4. The python-kit-upgrade workflow runs `copier update` and moves `scions/python-kit` to the same tag
-   (`graft upgrade python-kit@vX.Y.Z`); the project's `flake.nix` is its own (`copier update` skips it)
-   and names no scion
+   (`tuteur upgrade python-kit@vX.Y.Z`); the project's `flake.nix` is its own (`copier update` skips it)
+   and names no pattern
 
 With `graft_docs: false`, the same links point at GitHub at that commit instead.
 

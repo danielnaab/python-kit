@@ -12,6 +12,44 @@ Generated projects with `graft_docs` pin python-kit to the release they came fro
 `scions/python-kit` submodule's commit, at a release tag (before, an input in their `flake.nix`). The
 python-kit-upgrade PR moves it with each `copier update`; graft's weekly PR doesn't.
 
+## Unreleased
+
+For [tuteur](https://github.com/danielnaab/tuteur) 0.1.0, graft's successor: a project with `graft_docs` runs
+tuteur by its own names, which tuteur 0.2.0 requires (it drops graft's app name, `nix run .#graft`).
+
+### Template
+
+- **BREAKING: python-kit-upgrade runs `nix run .#tuteur`** (`upgrade python-kit@vX.Y.Z`, `check --committed`), so a
+  project must be on tuteur 0.1.0 or later before it takes this version: on graft v2 the workflow fails. Its PR
+  text says `tuteur check`.
+- **BREAKING: tuteur's workflows replace graft's**: a new project gets tuteur v0.1.0's `tuteur-check.yaml` and
+  `tuteur-upgrade.yaml` (their `_skip_if_exists` entries move with them) instead of `graft-check.yaml` and
+  `graft-upgrade.yaml`. An existing project's workflows are `tuteur sync`'s to rename, not the update's.
+- `flake.nix` (new projects only; it is the project's) takes tuteur v0.1.0 as the input `tuteur`, and names the
+  folder: `mkFlake { inherit inputs; dir = "scions"; }`. The folder keeps graft's name, `scions/`, which every
+  generated link points into; tuteur's default is `.patterns/`, and 0.2.0 no longer finds `scions/` without `dir`.
+- A new project's copy tasks run `nix run .#tuteur -- add`, and take knowledge-base-kit at v2.2.2 (was v2.2.0;
+  v2.2.2's tools skip tuteur's folder). Links to knowledge-base-kit on GitHub (`graft_docs: false`) cite v2.2.2.
+- `TEMPLATE_STATUS.md`, `docs/agents.md` (new projects), `pyproject.toml`'s comment: tuteur's words and commands.
+- **Kept, for compatibility:**
+  - The copier question `graft_docs` keeps its name: every project's `.copier-answers.yml` records it, and an
+    update that met a renamed question would ask it again (or, with `--defaults` as python-kit-upgrade runs it,
+    take the default whatever the project had answered). Its help text says tuteur.
+  - python-kit-upgrade still opens its PR with the Actions secret `GRAFT_PR_TOKEN`, which every existing
+    project has set (tuteur-upgrade reads it too, after `TUTEUR_PR_TOKEN`).
+
+### Upgrading
+
+1. Move the project to tuteur 0.1.0 first, if it isn't (tuteur's
+   [Move from graft v2](https://github.com/danielnaab/tuteur/blob/v0.1.0/docs/guides/move-from-graft.md)): after
+   it, `.forgejo/workflows/` holds `tuteur-check.yaml` and `tuteur-upgrade.yaml`.
+2. `copier update --trust --vcs-ref vX.0.0` (a breaking version: python-kit-upgrade warns and does not take it),
+   then `nix run .#tuteur upgrade python-kit@vX.0.0`.
+3. Optional, recommended before tuteur 0.2.0: in `flake.nix`, `mkFlake { inherit inputs; dir = "scions"; }`
+   (silences `tuteur check`'s line about the folder), and rename the input `graft` to `tuteur` (`inputs.tuteur.url
+   = …`, `inputs.tuteur.lib.mkFlake`, then `XDG_CACHE_HOME=$(mktemp -d) nix flake lock`).
+4. `nix flake check`, `nix run .#tuteur check`, the tests; commit.
+
 ## v3.0.1 - 2026-11-14
 
 ### Template
