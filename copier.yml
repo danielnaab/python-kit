@@ -216,7 +216,7 @@ _tasks:
         echo "python-kit: generated from ${commit:-an untagged checkout}, not a release: adding python-kit's newest release"
       fi
       nix run .#tuteur -- add "$python_kit"
-      nix run .#tuteur -- add https://github.com/danielnaab/knowledge-base-kit@v2.2.2
+      nix run .#tuteur -- add https://github.com/danielnaab/knowledge-base-kit@v3.0.0
     when: "{{ _copier_operation == 'copy' and graft_docs }}"
 
   - command: git add .

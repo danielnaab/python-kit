@@ -12,7 +12,7 @@
   # docs link into; `dir` names it, since tuteur's default is .patterns/. This file is the project's:
   # `copier update` doesn't touch it.
   inputs.self.submodules = true;  # Nix >= 2.27: the flake's source includes the patterns
-  inputs.tuteur.url = "github:danielnaab/tuteur/v0.1.0";
+  inputs.tuteur.url = "github:danielnaab/tuteur/v0.2.0";
 
   outputs = inputs: inputs.tuteur.lib.mkFlake { inherit inputs; dir = "scions"; };
 }
