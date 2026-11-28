@@ -50,18 +50,18 @@ Conditional features:
   where no tests collected passes), both on uv. Off by default: projects on Forgejo run CI there, and Forgejo
   falls back to `.github/workflows/` only when there is no `.forgejo/workflows/`
 - `include_dev_scripts` — `scripts/setup.sh` and `scripts/test.sh`
-- `graft_docs` (graft's name, kept so existing answer files still apply) — `flake.nix` (tuteur 0.1.0's `mkFlake`,
-  with `dir = "scions"`; it names no pattern) and the Forgejo workflows: tuteur's `tuteur-check` and
+- `graft_docs` (graft's name, kept so existing answer files still apply) — `flake.nix` (tuteur 0.3.0's `mkFlake`,
+  which reads tuteur's folder `.patterns/`; it names no pattern) and the Forgejo workflows: tuteur's `tuteur-check` and
   `tuteur-upgrade`, and python-kit's own `python-kit-upgrade`. The copy's tasks add python-kit (at the tag being
-  generated from) and knowledge-base-kit into `scions/` as git submodules (`tuteur add`)
+  generated from) and knowledge-base-kit into `.patterns/` as git submodules (`tuteur add`)
 
 ## Post-Generation
 
 Copier runs automatically after generation:
 1. `uv sync` — install dependencies
 2. `git init` — initialize repository
-3. `git add .`; with `graft_docs`, `nix run .#tuteur add` for `scions/python-kit` and
-   `scions/knowledge-base-kit` (git submodules at release tags)
+3. `git add .`; with `graft_docs`, `nix run .#tuteur add` for `.patterns/python-kit` and
+   `.patterns/knowledge-base-kit` (git submodules at release tags)
 4. `git commit` — initial commit
 
 ## Template Updates
@@ -81,7 +81,7 @@ Protected files (`_skip_if_exists`, generated when missing, never overwritten): 
 domain/entity.py, example_service.py, in_memory_repository.py, CLI commands and unit/integration tests; always
 README.md, docs/agents.md, knowledge-base.yaml, and with `graft_docs` tuteur's two workflows (tuteur-upgrade moves them) and
 `flake.nix`. The project owns `flake.nix`: tuteur-upgrade moves tuteur's pin, and python-kit-upgrade moves the
-`scions/python-kit` submodule to the tag it updated to (`tuteur upgrade python-kit@vX.Y.Z`). `docs/agents.md` is generated once: `_exclude` also lists it when `_copier_operation == 'update'`, so an
+`.patterns/python-kit` submodule to the tag it updated to (`tuteur upgrade python-kit@vX.Y.Z`). `docs/agents.md` is generated once: `_exclude` also lists it when `_copier_operation == 'update'`, so an
 update neither changes it nor recreates it after deletion (copier 9.10.3+, the first to apply the new
 `_exclude` to the old render: older ones delete a newly excluded file).
 

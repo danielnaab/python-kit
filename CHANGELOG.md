@@ -3,14 +3,59 @@
 python-kit (formerly python-starter) is two things, and each entry says which one changed:
 
 - **Template**: what `copier copy` / `copier update` puts in a generated project.
-- **Exported docs**: what a repo that grafts python-kit reads in `scions/python-kit/`: from v3.0.0 the whole
+- **Exported docs**: what a repo that pins python-kit reads in `.patterns/python-kit/` (`scions/python-kit/`
+  before v5.0.0): from v3.0.0 the whole
   repository, as a git submodule; the docs it links to are `docs/architecture`, `docs/decisions`, `docs/guides`,
   `docs/reference`, and the `src/` and `tests/` they cite. (Before v3.0.0, graft copied the `.gitattributes`
   export only.)
 
 Generated projects with `graft_docs` pin python-kit to the release they came from: from v3.0.0 the
-`scions/python-kit` submodule's commit, at a release tag (before, an input in their `flake.nix`). The
-python-kit-upgrade PR moves it with each `copier update`; graft's weekly PR doesn't.
+`.patterns/python-kit` submodule's commit, at a release tag (before, an input in their `flake.nix`). The
+python-kit-upgrade PR moves it with each `copier update`; tuteur's weekly PR doesn't.
+
+## v5.0.0 - 2026-11-27
+
+For [tuteur](https://github.com/danielnaab/tuteur) 0.3.0, which drops graft's names: a project with `graft_docs`
+keeps its patterns in tuteur's folder, `.patterns/` (was graft's `scions/`). A new major because the generated
+links point into `.patterns/`: a project moves its folder with the update (below). A project generated with
+`graft_docs: false` has nothing to move.
+
+### Template
+
+- **BREAKING: the patterns are in `.patterns/`.** The links from `TEMPLATE_STATUS.md` and `docs/README.md`, and,
+  in new projects, `README.md` and `docs/agents.md`, point into `.patterns/python-kit` and
+  `.patterns/knowledge-base-kit`; `pyproject.toml`'s ruff `extend-exclude` is `[".patterns"]`; python-kit-upgrade
+  moves `.patterns/python-kit` (its comments and PR text say so). A new project's copy tasks `tuteur add` into
+  `.patterns/`.
+- `flake.nix` (new projects only; it is the project's) takes tuteur v0.3.0, with no `dir`: tuteur's default
+  folder, `.patterns/`.
+- tuteur's workflows (new projects; tuteur-upgrade moves them in existing ones) are tuteur v0.3.0's: the weekly
+  branch is `patterns/upgrade` (was `tuteur/upgrade`), and they no longer look for graft's folder marker.
+  `TEMPLATE_STATUS.md` names the new branch.
+- A migration (v5.0.0) rewrites the `scions/python-kit`, `scions/knowledge-base-kit` and `scions/README.md` links
+  in `README.md` and `docs/agents.md`, which the update skips, once `.patterns/python-kit` exists. Without it, it
+  prints what to do and changes nothing.
+- The copier question keeps its name, `graft_docs` (as in v4.0.0); its help text names `.patterns/`.
+
+### Upgrading
+
+python-kit-upgrade never takes a new major, so its weekly run only warns. Do these steps by hand, in the
+project's top directory, on a branch.
+
+Projects generated with `graft_docs: false`: `copier update --trust --vcs-ref v5.0.0`, check the result, commit.
+
+With `graft_docs: true`:
+
+1. Take tuteur 0.3.0 by its own steps (its CHANGELOG's v0.3.0 Upgrading), choosing to move the folder:
+   `git mv scions .patterns` (git moves each submodule and its path in `.gitmodules`), delete `dir = "scions";`
+   from `mkFlake { … }` in `flake.nix`, `nix run .#tuteur upgrade tuteur@v0.3.0`, then `nix run .#tuteur sync`.
+   A project already on `.patterns/` (no `dir`) only takes tuteur 0.3.0. Commit: copier refuses a dirty tree.
+2. `copier update --trust --vcs-ref v5.0.0`. If your `pyproject.toml` changed the ruff `extend-exclude` line,
+   resolve its conflict to `[".patterns"]`. The migration moves the links in `README.md` and `docs/agents.md`.
+3. `nix run .#tuteur upgrade python-kit@v5.0.0`.
+4. Change what else names the old folder: `git grep -n 'scions/'` (your own docs, `AGENTS.md`, a `justfile`'s
+   `import? "scions/kits.just"`), leaving history such as dated notes and CHANGELOGs as it is.
+5. `nix flake check`, `nix run .#tuteur check`, `uv run pytest`, `uv run ruff check .`; commit.
 
 ## v4.0.0 - 2026-11-27
 

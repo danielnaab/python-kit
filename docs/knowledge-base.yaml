@@ -7,7 +7,7 @@ entrypoints:
   agent: docs/agents.md
 
 # Follows knowledge-base-kit (https://github.com/danielnaab/knowledge-base-kit). Projects generated
-# from this template pin it, and this template's pattern docs, into scions/ as tuteur patterns (copier.yml
+# from this template pin it, and this template's pattern docs, into .patterns/ as tuteur patterns (copier.yml
 # graft_docs).
 
 paths:
