@@ -78,10 +78,10 @@ _skip_if_exists:
   # these were graft's graft-check.yaml and graft-upgrade.yaml, which `tuteur sync` renames.)
   - .forgejo/workflows/tuteur-check.yaml
   - .forgejo/workflows/tuteur-upgrade.yaml
-  # flake.nix is the project's: tuteur-upgrade moves tuteur's pin. From v3.0.0 it names no pattern: scions/ holds
-  # git submodules, and python-kit-upgrade (or you, after a manual update: `nix run .#tuteur upgrade
-  # python-kit@vX.Y.Z`) moves scions/python-kit. A python-kit update that rewrote flake.nix conflicted with every project whose
-  # flake.nix had changed.
+  # flake.nix is the project's: tuteur-upgrade moves tuteur's pin. From v3.0.0 it names no pattern: .patterns/
+  # (scions/ before v5.0.0) holds git submodules, and python-kit-upgrade (or you, after a manual update: `nix run
+  # .#tuteur upgrade python-kit@vX.Y.Z`) moves .patterns/python-kit. A python-kit update that rewrote flake.nix
+  # conflicted with every project whose flake.nix had changed.
   - flake.nix
 
 # Template questions (user prompts)
@@ -155,7 +155,7 @@ include_dev_scripts:
 graft_docs:
   type: bool
   help: >-
-    Pin python-kit's pattern docs and knowledge-base-kit into scions/ (git submodules at release
+    Pin python-kit's pattern docs and knowledge-base-kit into .patterns/ (git submodules at release
     tags, through tuteur)? Needs Nix 2.27 or later. Without it, docs link to GitHub at this template's commit
     instead.
   default: true
@@ -200,12 +200,12 @@ _tasks:
   - command: git add .
     when: "{{ _copier_operation == 'copy' }}"
 
-  # Add the docs before the first commit: README.md and docs/ link into scions/, so a commit
+  # Add the docs before the first commit: README.md and docs/ link into .patterns/, so a commit
   # without it has broken links (and a link-checking commit hook rejects it, which makes Copier
   # delete the new project). The flake needs its files tracked first, hence after `git add`. Each
   # pattern is a git submodule at a release tag: python-kit at the tag this project is generated from
   # (the newest, when generated from an untagged commit), knowledge-base-kit at the version these
-  # docs cite. tuteur add writes scions/README.md (flake.nix's dir) and stages it with the submodule.
+  # docs cite. tuteur add writes .patterns/README.md (tuteur's folder) and stages it with the submodule.
   - command: |
       set -eu
       commit='{{ _copier_answers._commit | default("", true) }}'
@@ -319,4 +319,37 @@ _migrations:
       if new != text:
           path.write_text(new, encoding="utf-8")
           print("python-kit v2.2.0 migration: flake.nix: python-kit pinned to {{ _copier_conf.vcs_ref_hash }}")
+      EOF
+
+  # v5.0.0 moved the patterns to tuteur's folder, .patterns/ (tuteur 0.3.0's default; scions/ was graft's). The
+  # update rewrites the links in the files it manages; this rewrites them in the generated files that link into
+  # the folder and that it skips: README.md, docs/README.md (`README.md` in _skip_if_exists matches it too) and
+  # docs/agents.md. It runs only once the folder has moved
+  # (the CHANGELOG's Upgrading steps move it before the update), so the links never point at a folder that isn't
+  # there.
+  - version: v5.0.0
+    when: "{{ _stage == 'after' and graft_docs }}"
+    command: |
+      "{{ _copier_python }}" - <<'EOF'
+      import pathlib, sys
+      if not pathlib.Path(".patterns/python-kit").is_dir():
+          print("python-kit v5.0.0 migration: no .patterns/python-kit: move scions/ to .patterns/ "
+                "(the CHANGELOG's Upgrading steps), then change the scions/ links in README.md, docs/README.md "
+                "and docs/agents.md")
+          sys.exit(0)
+      renames = [("scions/python-kit", ".patterns/python-kit"),
+                 ("scions/knowledge-base-kit", ".patterns/knowledge-base-kit"),
+                 ("scions/README.md", ".patterns/README.md"),
+                 ("`scions/`", "`.patterns/`")]
+      for name in ("README.md", "docs/README.md", "docs/agents.md"):
+          path = pathlib.Path(name)
+          if path.is_symlink() or not path.is_file():
+              continue
+          text = path.read_text(encoding="utf-8")
+          new = text
+          for old, to in renames:
+              new = new.replace(old, to)
+          if new != text:
+              path.write_text(new, encoding="utf-8")
+              print(f"python-kit v5.0.0 migration: {name}: scions/ links moved to .patterns/")
       EOF

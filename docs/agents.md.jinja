@@ -1,4 +1,4 @@
-{%- if graft_docs %}{% set ps = "../scions/python-kit" %}{% set mkb = "../scions/knowledge-base-kit" %}{%- else %}{% set ps = "https://github.com/danielnaab/python-kit/blob/" ~ _copier_conf.vcs_ref_hash %}{% set mkb = "https://github.com/danielnaab/knowledge-base-kit/blob/v3.0.0" %}{%- endif %}
+{%- if graft_docs %}{% set ps = "../.patterns/python-kit" %}{% set mkb = "../.patterns/knowledge-base-kit" %}{%- else %}{% set ps = "https://github.com/danielnaab/python-kit/blob/" ~ _copier_conf.vcs_ref_hash %}{% set mkb = "https://github.com/danielnaab/knowledge-base-kit/blob/v3.0.0" %}{%- endif %}
 ---
 title: {{ project_name }} - Agent Entrypoint
 status: working
@@ -56,7 +56,7 @@ When code and docs conflict, **code is correct**.
 - [Getting started]({{ ps }}/docs/guides/getting-started.md) and [development]({{ ps }}/docs/guides/development.md)
 - [Reference]({{ ps }}/docs/reference/project-reference.md) — structure, config, tooling
 {% if graft_docs %}
-These are patterns (tuteur's): git submodules in `scions/` at release tags (see `scions/README.md`). If one is
+These are patterns (tuteur's): git submodules in `.patterns/` at release tags (see `.patterns/README.md`). If one is
 empty, run `git submodule update --init --recursive`. Read them; ask before you edit one: fix a python-kit or
 knowledge-base-kit bug only as a change to that repository (its own branch and pull request), then take the
 release with `nix run .#tuteur upgrade NAME@TAG`. To build with a pattern's uncommitted edits (a new file counts
