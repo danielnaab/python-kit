@@ -322,8 +322,9 @@ _migrations:
       EOF
 
   # v5.0.0 moved the patterns to tuteur's folder, .patterns/ (tuteur 0.3.0's default; scions/ was graft's). The
-  # update rewrites the links in the files it manages; this rewrites them in the two generated-once files that
-  # link into the folder, README.md and docs/agents.md, which it skips. It runs only once the folder has moved
+  # update rewrites the links in the files it manages; this rewrites them in the generated files that link into
+  # the folder and that it skips: README.md, docs/README.md (`README.md` in _skip_if_exists matches it too) and
+  # docs/agents.md. It runs only once the folder has moved
   # (the CHANGELOG's Upgrading steps move it before the update), so the links never point at a folder that isn't
   # there.
   - version: v5.0.0
@@ -333,12 +334,14 @@ _migrations:
       import pathlib, sys
       if not pathlib.Path(".patterns/python-kit").is_dir():
           print("python-kit v5.0.0 migration: no .patterns/python-kit: move scions/ to .patterns/ "
-                "(the CHANGELOG's Upgrading steps), then change the scions/ links in README.md and docs/agents.md")
+                "(the CHANGELOG's Upgrading steps), then change the scions/ links in README.md, docs/README.md "
+                "and docs/agents.md")
           sys.exit(0)
       renames = [("scions/python-kit", ".patterns/python-kit"),
                  ("scions/knowledge-base-kit", ".patterns/knowledge-base-kit"),
-                 ("scions/README.md", ".patterns/README.md")]
-      for name in ("README.md", "docs/agents.md"):
+                 ("scions/README.md", ".patterns/README.md"),
+                 ("`scions/`", "`.patterns/`")]
+      for name in ("README.md", "docs/README.md", "docs/agents.md"):
           path = pathlib.Path(name)
           if path.is_symlink() or not path.is_file():
               continue

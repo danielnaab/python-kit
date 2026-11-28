@@ -22,8 +22,8 @@ links point into `.patterns/`: a project moves its folder with the update (below
 
 ### Template
 
-- **BREAKING: the patterns are in `.patterns/`.** The links from `TEMPLATE_STATUS.md` and `docs/README.md`, and,
-  in new projects, `README.md` and `docs/agents.md`, point into `.patterns/python-kit` and
+- **BREAKING: the patterns are in `.patterns/`.** The links from `TEMPLATE_STATUS.md`, `README.md`,
+  `docs/README.md` and `docs/agents.md` point into `.patterns/python-kit` and
   `.patterns/knowledge-base-kit`; `pyproject.toml`'s ruff `extend-exclude` is `[".patterns"]`; python-kit-upgrade
   moves `.patterns/python-kit` (its comments and PR text say so). A new project's copy tasks `tuteur add` into
   `.patterns/`.
@@ -32,9 +32,10 @@ links point into `.patterns/`: a project moves its folder with the update (below
 - tuteur's workflows (new projects; tuteur-upgrade moves them in existing ones) are tuteur v0.3.0's: the weekly
   branch is `patterns/upgrade` (was `tuteur/upgrade`), and they no longer look for graft's folder marker.
   `TEMPLATE_STATUS.md` names the new branch.
-- A migration (v5.0.0) rewrites the `scions/python-kit`, `scions/knowledge-base-kit` and `scions/README.md` links
-  in `README.md` and `docs/agents.md`, which the update skips, once `.patterns/python-kit` exists. Without it, it
-  prints what to do and changes nothing.
+- A migration (v5.0.0) rewrites the `scions/python-kit`, `scions/knowledge-base-kit`, `scions/README.md` and
+  `` `scions/` `` mentions in `README.md`, `docs/README.md` (which `_skip_if_exists`'s `README.md` matches too) and
+  `docs/agents.md`, which the update skips, once `.patterns/python-kit` exists. Without it, it prints what to do
+  and changes nothing.
 - The copier question keeps its name, `graft_docs` (as in v4.0.0); its help text names `.patterns/`.
 
 ### Upgrading
@@ -51,10 +52,13 @@ With `graft_docs: true`:
    from `mkFlake { … }` in `flake.nix`, `nix run .#tuteur upgrade tuteur@v0.3.0`, then `nix run .#tuteur sync`.
    A project already on `.patterns/` (no `dir`) only takes tuteur 0.3.0. Commit: copier refuses a dirty tree.
 2. `copier update --trust --vcs-ref v5.0.0`. If your `pyproject.toml` changed the ruff `extend-exclude` line,
-   resolve its conflict to `[".patterns"]`. The migration moves the links in `README.md` and `docs/agents.md`.
+   resolve its conflict to `[".patterns"]`. The migration moves the links in `README.md`, `docs/README.md` and
+   `docs/agents.md`.
 3. `nix run .#tuteur upgrade python-kit@v5.0.0`.
-4. Change what else names the old folder: `git grep -n 'scions/'` (your own docs, `AGENTS.md`, a `justfile`'s
-   `import? "scions/kits.just"`), leaving history such as dated notes and CHANGELOGs as it is.
+4. Change what else names the old folder: `git grep -n 'scions/'` (your own docs, `AGENTS.md`, `flake.nix`'s
+   comments, a `justfile`'s `import? "scions/kits.just"`), leaving history such as dated notes and CHANGELOGs as
+   it is. `.gitmodules` keeps the submodules' names (`[submodule "scions/python-kit"]`): git names them so, and
+   their `path` is what moved.
 5. `nix flake check`, `nix run .#tuteur check`, `uv run pytest`, `uv run ruff check .`; commit.
 
 ## v4.0.0 - 2026-11-27
